@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+	<meta charset="UTF-8" />
+	<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+	<title>SOC Dashboard | Hybrid IDS</title>
+	<link rel="preconnect" href="https://fonts.googleapis.com" />
+	<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+	<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet" />
+	<style>
+		:root {
+			--bg: #060b12;
+			--panel: #101a28;
+			--panel-2: #0b1422;
+			--text: #e8f1fb;
+			--muted: #95aac3;
+			--border: rgba(255, 255, 255, 0.1);
+			--green: #2ec27e;
+			--red: #ff6f6f;
+			--blue: #3ea1ff;
+			--amber: #ffbe52;
+		}
+
+		* {
+			box-sizing: border-box;
+		}
+
+		body {
+			margin: 0;
+			font-family: "IBM Plex Sans", sans-serif;
+			color: var(--text);
+			min-height: 100vh;
+			background:
+				radial-gradient(circle at 8% 0%, rgba(62, 161, 255, 0.2), transparent 30%),
+				radial-gradient(circle at 100% 100%, rgba(46, 194, 126, 0.15), transparent 35%),
+				linear-gradient(180deg, #04070c 0%, #060b12 36%, #0b1320 100%);
+			padding: 26px;
+			animation: fade-in 0.65s ease;
+		}
+
+		.dash {
+			max-width: 1280px;
+			margin: 0 auto;
+			display: grid;
+			gap: 18px;
+		}
+
+		.topbar {
+			border: 1px solid var(--border);
+			background: rgba(12, 20, 32, 0.84);
+			backdrop-filter: blur(8px);
+			border-radius: 16px;
+			padding: 14px 18px;
+			display: flex;
+			justify-content: space-between;
+			align-items: center;
+			gap: 14px;
+			flex-wrap: wrap;
+		}
+
+		.title {
+			margin: 0;
+			font-family: "Space Grotesk", sans-serif;
+			font-size: clamp(24px, 2.7vw, 34px);
+			letter-spacing: 0.02em;
+		}
+
+		.subtitle {
+			margin: 4px 0 0;
+			color: var(--muted);
+			font-size: 14px;
+		}
+
+		.user-badge {
+			display: inline-flex;
+			align-items: center;
+			gap: 9px;
+			padding: 7px 12px;
+			border-radius: 999px;
+			border: 1px solid var(--border);
+			color: #d9e8fb;
+			font-size: 13px;
+			background: rgba(255, 255, 255, 0.03);
+			margin-right: 8px;
+		}
+
+		.actions {
+			display: flex;
+			gap: 8px;
+			flex-wrap: wrap;
+			align-items: center;
+		}
+
+		.btn {
+			border: 1px solid transparent;
+			border-radius: 10px;
+			color: #f3f8ff;
+			padding: 9px 12px;
+			font-size: 13px;
+			font-weight: 600;
+			cursor: pointer;
+			transition: 0.2s ease;
+			text-decoration: none;
+			display: inline-flex;
+			align-items: center;
+			justify-content: center;
+		}
+
+		.btn:hover {
+			transform: translateY(-1px);
+			filter: brightness(1.05);
+		}
+
+		.btn-start {
+			background: rgba(46, 194, 126, 0.2);
+			border-color: rgba(46, 194, 126, 0.4);
+		}
+
+		.btn-stop {
+			background: rgba(255, 111, 111, 0.18);
+			border-color: rgba(255, 111, 111, 0.42);
+		}
+
+		.btn-alert {
+			background: rgba(255, 190, 82, 0.18);
+			border-color: rgba(255, 190, 82, 0.42);
+			color: #ffe8be;
+		}
+
+		.btn-logout {
+			background: rgba(62, 161, 255, 0.15);
+			border-color: rgba(62, 161, 255, 0.4);
+		}
+
+		.status {
+			margin-left: 2px;
+			padding: 6px 10px;
+			border-radius: 999px;
+			font-size: 12px;
+			color: #d4e3f7;
+			border: 1px solid var(--border);
+			background: rgba(255, 255, 255, 0.03);
+		}
+
+		.cards {
+			display: grid;
+			grid-template-columns: repeat(3, minmax(140px, 1fr));
+			gap: 12px;
+		}
+
+		.card {
+			border: 1px solid var(--border);
+			border-radius: 14px;
+			padding: 14px 16px;
+			background: linear-gradient(150deg, rgba(255, 255, 255, 0.045), rgba(255, 255, 255, 0.02));
+			animation: lift-in 0.75s ease;
+		}
+
+		.card h3 {
+			margin: 0;
+			color: var(--muted);
+			font-size: 13px;
+			font-weight: 500;
+			letter-spacing: 0.06em;
+			text-transform: uppercase;
+		}
+
+		.card p {
+			margin: 9px 0 0;
+			font-family: "Space Grotesk", sans-serif;
+			font-size: 38px;
+			line-height: 1;
+		}
+
+		.c-green p { color: var(--green); }
+		.c-red p { color: var(--red); }
+		.c-blue p { color: var(--blue); }
+
+		.grid {
+			display: grid;
+			grid-template-columns: 1.3fr 1fr;
+			gap: 12px;
+		}
+
+		.panel {
+			border: 1px solid var(--border);
+			border-radius: 14px;
+			padding: 14px;
+			background: rgba(11, 20, 34, 0.85);
+		}
+
+		.panel h2 {
+			margin: 0 0 10px;
+			font-size: 17px;
+			font-weight: 600;
+			color: #d2e4fb;
+		}
+
+		.table-wrap {
+			overflow: auto;
+			max-height: 460px;
+		}
+
+		table {
+			width: 100%;
+			border-collapse: collapse;
+			min-width: 500px;
+		}
+
+		th,
+		td {
+			text-align: left;
+			padding: 10px;
+			border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+			font-size: 13px;
+		}
+
+		th {
+			color: #9fb5cf;
+			font-weight: 600;
+			letter-spacing: 0.04em;
+			text-transform: uppercase;
+			background: rgba(255, 255, 255, 0.02);
+			position: sticky;
+			top: 0;
+			z-index: 2;
+		}
+
+		.pill {
+			border-radius: 999px;
+			padding: 4px 9px;
+			font-size: 11px;
+			font-weight: 700;
+			letter-spacing: 0.03em;
+		}
+
+		.pill-normal {
+			background: rgba(46, 194, 126, 0.2);
+			color: #92f3c1;
+		}
+
+		.pill-attack {
+			background: rgba(255, 111, 111, 0.2);
+			color: #ffc0c0;
+		}
+
+		.mini {
+			display: grid;
+			gap: 10px;
+			margin-top: 8px;
+		}
+
+		.mini-card {
+			border: 1px solid var(--border);
+			border-radius: 10px;
+			padding: 12px;
+			background: rgba(255, 255, 255, 0.02);
+		}
+
+		.mini-label {
+			color: var(--muted);
+			font-size: 12px;
+			text-transform: uppercase;
+			letter-spacing: 0.04em;
+		}
+
+		.mini-value {
+			margin-top: 5px;
+			font-size: 21px;
+			font-family: "Space Grotesk", sans-serif;
+			color: #f0f6ff;
+		}
+
+		.footnote {
+			margin: 4px 0 0;
+			color: var(--muted);
+			font-size: 12px;
+		}
+
+		@keyframes fade-in {
+			from { opacity: 0; }
+			to { opacity: 1; }
+		}
+
+		@keyframes lift-in {
+			from {
+				opacity: 0;
+				transform: translateY(10px);
+			}
+			to {
+				opacity: 1;
+				transform: translateY(0);
+			}
+		}
+
+		@media (max-width: 1050px) {
+			.grid {
+				grid-template-columns: 1fr;
+			}
+		}
+
+		@media (max-width: 760px) {
+			body {
+				padding: 16px;
+			}
+
+			.cards {
+				grid-template-columns: 1fr;
+			}
+
+			.topbar {
+				align-items: flex-start;
+			}
+
+			.actions {
+				width: 100%;
+			}
+
+			.btn {
+				flex: 1;
+				min-width: 140px;
+			}
+		}
+	</style>
+</head>
+<body>
+	<main class="dash">
+		<header class="topbar">
+			<div>
+				<h1 class="title">SOC Operational Dashboard</h1>
+				<p class="subtitle">Real-time anomaly monitoring and response controls</p>
+			</div>
+			<div class="actions">
+				<span class="user-badge">Operator: {{ user }}</span>
+				<a class="btn btn-logout" href="/logout">Logout</a>
+				<span class="status" id="statusText">Status: Connected</span>
+			</div>
+		</header>
+
+		<section class="cards">
+			<article class="card c-green">
+				<h3>Normal Events (Window)</h3>
+				<p id="normal">0</p>
+			</article>
+			<article class="card c-red">
+				<h3>Attack Events (Window)</h3>
+				<p id="attack">0</p>
+			</article>
+			<article class="card c-blue">
+				<h3>Total In Window</h3>
+				<p id="total">0</p>
+			</article>
+		</section>
+
+		<section class="grid">
+			<aside class="panel">
+				<h2>Quick Snapshot</h2>
+				<div class="mini">
+					<div class="mini-card">
+						<div class="mini-label">Latest Time</div>
+						<div class="mini-value" id="latestTime">-</div>
+					</div>
+					<div class="mini-card">
+						<div class="mini-label">Latest Severity</div>
+						<div class="mini-value" id="latestSeverity">-</div>
+					</div>
+					<div class="mini-card">
+						<div class="mini-label">Last Status</div>
+						<div class="mini-value" id="latestStatus">-</div>
+					</div>
+				</div>
+			</aside>
+		</section>
+
+		<section class="panel">
+			<h2>Recent Detection Logs</h2>
+			<div class="table-wrap">
+				<table>
+					<thead>
+						<tr>
+							<th>Time</th>
+							<th>Status</th>
+							<th>Severity</th>
+						</tr>
+					</thead>
+					<tbody id="logs"></tbody>
+				</table>
+			</div>
+		</section>
+	</main>
+
+	<script>
+		const statusText = document.getElementById("statusText");
+
+		function setStatus(message, good = true) {
+			statusText.textContent = `Status: ${message}`;
+			statusText.style.borderColor = good ? "rgba(46,194,126,0.45)" : "rgba(255,111,111,0.5)";
+			statusText.style.color = good ? "#b8f1d5" : "#ffc4c4";
+			statusText.style.background = good ? "rgba(46,194,126,0.12)" : "rgba(255,111,111,0.12)";
+		}
+
+		function renderLogs(logs) {
+			const rows = logs.map((l) => {
+				const isAttack = String(l.status || "").includes("ATTACK");
+				const statusClass = isAttack ? "pill pill-attack" : "pill pill-normal";
+				const safeTime = l.time || "-";
+				const safeSeverity = l.severity || "-";
+				const safeStatus = l.status || "UNKNOWN";
+
+				return `
+					<tr>
+						<td>${safeTime}</td>
+						<td><span class="${statusClass}">${safeStatus}</span></td>
+						<td>${safeSeverity}</td>
+					</tr>
+				`;
+			});
+
+			document.getElementById("logs").innerHTML = rows.join("");
+		}
+
+		async function updateData() {
+			try {
+				const res = await fetch("/api/data");
+				if (!res.ok) {
+					throw new Error("Unable to fetch data");
+				}
+
+				const d = await res.json();
+				document.getElementById("normal").textContent = d.normal;
+				document.getElementById("attack").textContent = d.attacks;
+				document.getElementById("total").textContent = d.total;
+				renderLogs(d.logs || []);
+
+				const latest = (d.logs && d.logs.length) ? d.logs[0] : null;
+				document.getElementById("latestTime").textContent = latest ? (latest.time || "-") : "-";
+				document.getElementById("latestSeverity").textContent = latest ? (latest.severity || "-") : "-";
+				document.getElementById("latestStatus").textContent = latest ? (latest.status || "-") : "-";
+
+				setStatus("Connected", true);
+			} catch {
+				setStatus("Data feed unavailable", false);
+			}
+		}
+
+		async function update() {
+			await updateData();
+		}
+
+		setInterval(update, 3000);
+		update();
+	</script>
+</body>
+</html>

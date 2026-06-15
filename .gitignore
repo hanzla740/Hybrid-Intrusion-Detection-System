@@ -1,0 +1,5 @@
+data/*.csv
+*.pkl
+__pycache__/
+logs/*.db
+logs/train_metrics.json
